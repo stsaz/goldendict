@@ -12,6 +12,10 @@
 #include "gddebug.hh"
 #include "gestures.hh"
 
+#if QT_VERSION >= QT_VERSION_CHECK( 5, 11, 0 )
+#include <QScreen>
+#endif
+
 #ifdef Q_OS_MAC
 #include "macmouseover.hh"
 #define MouseOver MacMouseOver
@@ -65,6 +69,9 @@ static bool ownsClipboardMode( QClipboard::Mode mode )
 ScanPopup::ScanPopup( QWidget * parent,
                       Config::Class & cfg_,
                       ArticleNetworkAccessManager & articleNetMgr,
+#ifndef USE_QTWEBKIT
+                      QWebEngineProfile & webEngineProfile,
+#endif
                       AudioPlayerPtr const & audioPlayer_,
                       std::vector< sptr< Dictionary::Class > > const & allDictionaries_,
                       Instances::Groups const & groups_,
@@ -102,7 +109,11 @@ ScanPopup::ScanPopup( QWidget * parent,
 
   ui.queryError->hide();
 
-  definition = new ArticleView( ui.outerFrame, articleNetMgr, audioPlayer_,
+  definition = new ArticleView( ui.outerFrame, articleNetMgr,
+#ifndef USE_QTWEBKIT
+                                webEngineProfile,
+#endif
+                                audioPlayer_,
                                 allDictionaries, groups, true, cfg,
                                 openSearchAction,
                                 dictionaryBar.toggleViewAction()
@@ -181,6 +192,7 @@ ScanPopup::ScanPopup( QWidget * parent,
   connect( &dictionaryBar, SIGNAL( openDictionaryFolder( QString const & ) ),
            this, SIGNAL( openDictionaryFolder( QString const & ) ) );
 
+  pinnedGeometry = cfg.popupWindowGeometry;
   if ( cfg.popupWindowGeometry.size() )
     restoreGeometry( cfg.popupWindowGeometry );
 
@@ -260,6 +272,18 @@ ScanPopup::ScanPopup( QWidget * parent,
 
   connect( ui.pinButton, SIGNAL( clicked( bool ) ),
            this, SLOT( pinButtonClicked( bool ) ) );
+
+  connect( definition, SIGNAL( pageLoadingStateChanged( ArticleView *, bool ) ),
+           this, SLOT( pageLoadingStateChanged( ArticleView *, bool ) ) );
+
+  connect( definition, SIGNAL( canGoBackForwardChanged( ArticleView * ) ),
+           this, SLOT( updateBackForwardButtons() ) );
+
+  connect( definition, SIGNAL( pageUnloaded( ArticleView * ) ),
+           this, SLOT( pageUnloaded() ) );
+
+  connect( definition, SIGNAL( articleLoaded( ArticleView *, QString const &, bool ) ),
+           this, SLOT( articleLoaded() ) );
 
   connect( definition, SIGNAL( pageLoaded( ArticleView * ) ),
            this, SLOT( pageLoaded( ArticleView * ) ) );
@@ -357,6 +381,8 @@ ScanPopup::~ScanPopup()
 
 void ScanPopup::saveConfigData()
 {
+  definition->saveConfigData();
+
   // Save state, geometry and pin status
   cfg.popupWindowState = saveState( 1 );
   cfg.popupWindowGeometry = saveGeometry();
@@ -633,7 +659,11 @@ void ScanPopup::engagePopup( bool forcePopup, bool giveFocus )
 
       QPoint currentPos = QCursor::pos();
 
-      QRect desktop = QApplication::desktop()->screenGeometry();
+#if QT_VERSION >= QT_VERSION_CHECK( 5, 11, 0 )
+      QRect const desktop = QGuiApplication::screenAt( currentPos )->geometry();
+#else
+      QRect const desktop = QApplication::desktop()->screenGeometry();
+#endif
 
       QSize windowSize = geometry().size();
 
@@ -662,6 +692,11 @@ void ScanPopup::engagePopup( bool forcePopup, bool giveFocus )
         y = desktop.y() + ( desktop.height() - windowSize.height() ) / 2;
 
       move( x, y );
+    }
+    else
+    {
+      if( pinnedGeometry.size() > 0 )
+        restoreGeometry( pinnedGeometry );
     }
 
     show();
@@ -1060,6 +1095,22 @@ void ScanPopup::showEvent( QShowEvent * ev )
   }
 }
 
+void ScanPopup::closeEvent( QCloseEvent * ev )
+{
+  if( isVisible() && ui.pinButton->isChecked() )
+    pinnedGeometry = saveGeometry();
+
+  QMainWindow::closeEvent( ev );
+}
+
+void ScanPopup::moveEvent( QMoveEvent * ev )
+{
+  if( isVisible() && ui.pinButton->isChecked() )
+    pinnedGeometry = saveGeometry();
+
+  QMainWindow::moveEvent( ev );
+}
+
 void ScanPopup::prefixMatchFinished()
 {
   // Check that there's a window there at all
@@ -1106,6 +1157,9 @@ void ScanPopup::pinButtonClicked( bool checked )
   }
 
   show();
+
+  if( checked )
+    pinnedGeometry = saveGeometry();
 }
 
 void ScanPopup::focusTranslateLine()
@@ -1155,12 +1209,18 @@ void ScanPopup::altModePoll()
   }
 }
 
-void ScanPopup::pageLoaded( ArticleView * )
+void ScanPopup::pageUnloaded()
+{
+  ui.pronounceButton->hide();
+}
+
+void ScanPopup::articleLoaded()
 {
   ui.pronounceButton->setVisible( definition->hasSound() );
+}
 
-  updateBackForwardButtons();
-
+void ScanPopup::pageLoaded( ArticleView * )
+{
   if ( cfg.preferences.pronounceOnLoadPopup )
     definition->playSound();
 }
@@ -1277,6 +1337,11 @@ void ScanPopup::switchExpandOptionalPartsMode()
 {
   if( isVisible() )
     emit switchExpandMode();
+}
+
+void ScanPopup::pageLoadingStateChanged( ArticleView *, bool isLoading )
+{
+  ui.translateBox->setIsPageLoading( isLoading );
 }
 
 void ScanPopup::updateBackForwardButtons()

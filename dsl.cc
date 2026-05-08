@@ -906,10 +906,10 @@ string DslDictionary::nodeToHtml( ArticleDom::Node const & node )
 
       string ref = string( "\"" ) + url.toEncoded().data() + "\"";
 
-      result += addAudioLink( ref, getId() );
+      result += addAudioLink( ref );
 
       result += "<span class=\"dsl_s_wav\"><a href=" + ref
-         + "><img src=\"qrcx://localhost/icons/playsound.png\" border=\"0\" align=\"absmiddle\" alt=\"Play\"/></a></span>";
+         + "><img src=\"qrc:///icons/playsound.png\" border=\"0\" align=\"absmiddle\" alt=\"Play\"/></a></span>";
     }
     else
     if ( Filetype::isNameOfPicture( filename ) )
@@ -1028,7 +1028,22 @@ string DslDictionary::nodeToHtml( ArticleDom::Node const & node )
   else
   if ( node.tagName == GD_NATIVE_TO_WS( L"url" ) )
   {
-    string link = Html::escape( Filetype::simplifyString( Utf8::encode( node.renderAsText() ), false ) );
+    string link;
+    if( !node.tagAttrs.empty() )
+    {
+      QString attrs = gd::toQString( node.tagAttrs );
+      int n = attrs.indexOf( "target=\"" );
+      if( n >= 0 )
+      {
+        QString target = attrs.mid( n + 8 );
+        if( target.endsWith( '\"' ) )
+          target.chop( 1 );
+        link = Html::escape( Filetype::simplifyString( string( target.toUtf8().data() ), false ) );
+      }
+    }
+    if( link.empty() )
+      link = Html::escape( Filetype::simplifyString( Utf8::encode( node.renderAsText() ), false ) );
+
     if( QUrl::fromEncoded( link.c_str() ).scheme().isEmpty() )
       link = "http://" + link;
 
@@ -1151,15 +1166,39 @@ string DslDictionary::nodeToHtml( ArticleDom::Node const & node )
   if ( node.tagName == GD_NATIVE_TO_WS( L"ref" ) )
   {
     QUrl url;
+    QString attrs;
+    if( !node.tagAttrs.empty() )
+      attrs = gd::toQString( node.tagAttrs );
+
+    wstring refStr;
+    if( !attrs.isEmpty() )
+    {
+      int n = attrs.indexOf( "target=\"" );
+      if( n >= 0 )
+      {
+        int n_end = attrs.indexOf( '\"', n + 8 );
+        QString target = attrs.mid( n, n_end > n ? n_end - n + 1 : -1 );
+        attrs.remove( target );
+        if( !attrs.isEmpty() )
+          attrs = attrs.trimmed();
+
+        target = target.mid( 8 );
+        if( target.endsWith( '\"' ) )
+          target.chop( 1 );
+        refStr = gd::toWString( target );
+      }
+    }
 
     url.setScheme( "gdlookup" );
     url.setHost( "localhost" );
-    wstring nodeStr = node.renderAsText();
-    normalizeHeadword( nodeStr );
-    url.setPath( Qt4x5::Url::ensureLeadingSlash( gd::toQString( nodeStr ) ) );
-    if( !node.tagAttrs.empty() )
+
+    if( refStr.empty() )
+      refStr = node.renderAsText();
+    normalizeHeadword( refStr );
+    url.setPath( Qt4x5::Url::ensureLeadingSlash( gd::toQString( refStr ) ) );
+    if( !attrs.isEmpty() )
     {
-      QString attr = gd::toQString( node.tagAttrs ).remove( '\"' );
+      QString attr = attrs.remove( '\"' );
       int n = attr.indexOf( '=' );
       if( n > 0 )
       {
@@ -1781,7 +1820,7 @@ void DslArticleRequest::run()
         string prefix = "O" + dict.getId().substr( 0, 7 ) + "_" + QString::number( dict.articleNom ).toStdString();
         string id1 = prefix + "_expand";
         string id2 = prefix + "_opt_";
-        string button = " <img src=\"qrcx://localhost/icons/expand_opt.png\" class=\"hidden_expand_opt\" id=\"" + id1 +
+        string button = " <img src=\"qrc:///icons/expand_opt.png\" class=\"hidden_expand_opt\" id=\"" + id1 +
                         "\" onclick=\"gdExpandOptPart('" + id1 + "','" + id2 +"')\" alt=\"[+]\"/>";
         if( articleText.compare( articleText.size() - 4, 4, "</p>" ) == 0 )
           articleText.insert( articleText.size() - 4, " " + button );

@@ -200,9 +200,10 @@ void WebSiteArticleRequest::requestFinished( QNetworkReply * r )
     QUrl redirectUrl = possibleRedirectUrl.toUrl();
     if( !redirectUrl.isEmpty() )
     {
+      QUrl newUrl = netReply->url().resolved( redirectUrl );
       disconnect( netReply, 0, 0, 0 );
       netReply->deleteLater();
-      netReply = mgr.get( QNetworkRequest( redirectUrl ) );
+      netReply = mgr.get( QNetworkRequest( newUrl ) );
 #ifndef QT_NO_OPENSSL
       connect( netReply, SIGNAL( sslErrors( QList< QSslError > ) ),
                netReply, SLOT( ignoreSslErrors() ) );
@@ -480,7 +481,10 @@ sptr< DataRequest > WebSiteDictionary::getArticle( wstring const & str,
     {
       codec = QTextCodec::codecForName( QString( "ISO 8859-%1" ).arg( x ).toLatin1() );
       if( codec )
-        urlString.replace( QString( "%25GDISO%1%25" ).arg( x ), codec->fromUnicode( inputWord ).toPercentEncoding() );
+      {
+        urlString.replace( QString( "%25GDISO%1%25" ).arg( x ).toLatin1(),
+                           codec->fromUnicode( inputWord ).toPercentEncoding() );
+      }
 
       if ( x == 10 )
         x = 12; // Skip encodings 11..12, they don't exist
@@ -497,8 +501,8 @@ sptr< DataRequest > WebSiteDictionary::getArticle( wstring const & str,
 
     result += string( "<iframe id=\"gdexpandframe-" ) + getId() +
                       "\" src=\"" + urlString.data() +
-                      "\" onmouseover=\"processIframeMouseOver('gdexpandframe-" + getId() + "');\" "
-                      "onmouseout=\"processIframeMouseOut();\" "
+                      "\" onmouseover=\"gdProcessIframeMouseOver('gdexpandframe-" + getId() + "');\" "
+                      "onmouseout=\"gdProcessIframeMouseOut();\" "
                       "scrolling=\"no\" marginwidth=\"0\" marginheight=\"0\" "
                       "frameborder=\"0\" vspace=\"0\" hspace=\"0\" "
                       "style=\"overflow:visible; width:100%; display:none;\">"
