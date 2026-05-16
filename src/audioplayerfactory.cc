@@ -4,8 +4,6 @@
 #include <QScopedPointer>
 #include <QObject>
 #include "audioplayerfactory.hh"
-#include "ffmpegaudioplayer.hh"
-#include "multimediaaudioplayer.hh"
 #include "externalaudioplayer.hh"
 #include "gddebug.hh"
 

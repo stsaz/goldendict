@@ -13,8 +13,6 @@ $(SRC)/Makefile: $(SRC)/goldendict.pro
 	 qmake \
 	 "CONFIG+=verbose_build_output" \
 	 "CONFIG+=use_qtwebengine" \
-	 "CONFIG+=no_ffmpeg_player" \
-	 "CONFIG+=no_qtmultimedia_player" \
 	 "CONFIG+=no_extra_tiff_handler" \
 	 "CONFIG+=no_chinese_conversion_support" \
 	 "CONFIG+=no_epwing_support" \

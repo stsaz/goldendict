@@ -48,19 +48,10 @@ greaterThan(QT_MAJOR_VERSION, 4) {
 
     QT += widgets
 
-    # QMediaPlayer is not available in Qt4.
-    !CONFIG( no_qtmultimedia_player ) {
-      QT += multimedia
-      DEFINES += MAKE_QTMULTIMEDIA_PLAYER
-    }
 } else {
     QT += webkit
     DEFINES += USE_QTWEBKIT
     CONFIG += help
-}
-
-!CONFIG( no_ffmpeg_player ) {
-  DEFINES += MAKE_FFMPEG_PLAYER
 }
 
 QT += sql
@@ -126,14 +117,6 @@ win32 {
     LIBS += -lvorbisfile \
         -lvorbis \
         -logg
-    !CONFIG( no_ffmpeg_player ) {
-        LIBS += -lao \
-            -lswresample-gd \
-            -lavutil-gd \
-            -lavformat-gd \
-            -lavcodec-gd
-    }
-
 
     RC_FILE = goldendict.rc
     INCLUDEPATH += winlibs/include
@@ -173,13 +156,6 @@ unix:!mac {
         vorbis \
         ogg \
         hunspell
-    !CONFIG( no_ffmpeg_player ) {
-        PKGCONFIG += ao \
-            libavutil \
-            libavformat \
-            libavcodec \
-            libswresample \
-    }
     arm {
         LIBS += -liconv
     } else {
@@ -230,13 +206,6 @@ mac {
         -logg \
         -lhunspell-1.6.1 \
         -llzo2
-    !CONFIG( no_ffmpeg_player ) {
-        LIBS += -lao \
-            -lswresample-gd \
-            -lavutil-gd \
-            -lavformat-gd \
-            -lavcodec-gd
-    }
     INCLUDEPATH = $${PWD}/maclibs/include
     LIBS += -L$${PWD}/maclibs/lib -framework AppKit -framework Carbon
     OBJECTIVE_SOURCES += lionsupport.mm \
@@ -305,8 +274,6 @@ HEADERS += folding.hh \
     articleview.hh \
     audioplayerinterface.hh \
     audioplayerfactory.hh \
-    ffmpegaudioplayer.hh \
-    multimediaaudioplayer.hh \
     externalaudioplayer.hh \
     externalviewer.hh \
     wordfinder.hh \
@@ -375,7 +342,6 @@ HEADERS += folding.hh \
     mdictparser.hh \
     mdx.hh \
     voiceengines.hh \
-    ffmpegaudio.hh \
     articleinspector.hh \
     delegate.hh \
     zim.hh \
@@ -446,7 +412,6 @@ SOURCES += folding.cc \
     scanpopup.cc \
     articleview.cc \
     audioplayerfactory.cc \
-    multimediaaudioplayer.cc \
     externalaudioplayer.cc \
     externalviewer.cc \
     wordfinder.cc \
@@ -511,7 +476,6 @@ SOURCES += folding.cc \
     mdictparser.cc \
     mdx.cc \
     voiceengines.cc \
-    ffmpegaudio.cc \
     articleinspector.cc \
     delegate.cc \
     zim.cc \
