@@ -1,3 +1,27 @@
+Slim GoldenDict version with Qt5 WebEngine support.
+
+Forked from [github.com/vedgy/goldendict](https://github.com/vedgy/goldendict), [PR#1542](https://github.com/goldendict/goldendict/pull/1542).
+
+## Use on Fedora
+
+Download from [Releases](https://github.com/stsaz/goldendict/releases) and unpack to the directory of your choice, e.g.:
+
+```sh
+mkdir -p ~/bin
+tar xf goldendict-slim...tar.zst -C ~/bin
+sudo dnf install qt5-qtwebengine qt5-qtsvg qt5-qttools-libs-help bzip2-libs
+sudo ln -s $(readlink -f /usr/lib64/libbz2.so.1) /usr/lib64/libbz2.so.1.0
+~/bin/goldendict-slim/goldendict
+```
+
+## Build For Linux:
+
+```sh
+bash ./xbuild.sh
+```
+
+---
+
 ## Introduction
 
 <b>GoldenDict</b> is a feature-rich dictionary lookup program, supporting multiple dictionary formats (StarDict/Babylon/Lingvo/Dictd/AARD/MDict/SDict) and online dictionaries, featuring perfect article rendering with the complete markup, illustrations and other content retained, and allowing you to type in words without any accents or correct case.

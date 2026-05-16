@@ -24,6 +24,7 @@ object_script.goldendict.Debug
 object_script.goldendict.Release
 
 version.txt
+.qmake.stash
 
 .gitattributes
 
