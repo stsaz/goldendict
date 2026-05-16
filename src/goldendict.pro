@@ -408,21 +408,22 @@ HEADERS += folding.hh \
     cpp_features.hh \
     treeview.hh
 
-FORMS += groups.ui \
-    dictgroupwidget.ui \
-    mainwindow.ui \
-    sources.ui \
-    initializing.ui \
-    scanpopup.ui \
-    articleview.ui \
-    preferences.ui \
-    about.ui \
-    editdictionaries.ui \
-    orderandprops.ui \
-    dictinfo.ui \
-    dictheadwords.ui \
-    authentication.ui \
-    fulltextsearch.ui
+FORMS += \
+    res/groups.ui \
+    res/dictgroupwidget.ui \
+    res/mainwindow.ui \
+    res/sources.ui \
+    res/initializing.ui \
+    res/scanpopup.ui \
+    res/articleview.ui \
+    res/preferences.ui \
+    res/about.ui \
+    res/editdictionaries.ui \
+    res/orderandprops.ui \
+    res/dictinfo.ui \
+    res/dictheadwords.ui \
+    res/authentication.ui \
+    res/fulltextsearch.ui
 
 SOURCES += folding.cc \
     main.cc \
@@ -541,7 +542,7 @@ SOURCES += folding.cc \
     treeview.cc
 
 win32 {
-    FORMS   += texttospeechsource.ui
+    FORMS   += res/texttospeechsource.ui
     SOURCES += mouseover_win32/ThTypes.c \
                wordbyauto.cc \
                guids.c \
@@ -565,13 +566,13 @@ mac {
     HEADERS += macmouseover.hh \
                texttospeechsource.hh \
                speechclient.hh
-    FORMS   += texttospeechsource.ui
+    FORMS   += res/texttospeechsource.ui
     SOURCES += texttospeechsource.cc
 }
 
 unix:!mac {
     HEADERS += scanflag.hh
-    FORMS   += scanflag.ui
+    FORMS   += res/scanflag.ui
     SOURCES += scanflag.cc
 }
 
@@ -606,7 +607,7 @@ CONFIG( no_epwing_support ) {
 
 CONFIG( chinese_conversion_support ) {
   DEFINES += MAKE_CHINESE_CONVERSION_SUPPORT
-  FORMS   += chineseconversion.ui
+  FORMS   += res/chineseconversion.ui
   HEADERS += chinese.hh \
              chineseconversion.hh
   SOURCES += chinese.cc \
@@ -627,9 +628,9 @@ CONFIG( old_hunspell ) {
   DEFINES += OLD_HUNSPELL_INTERFACE
 }
 
-RESOURCES += resources.qrc \
-    scripts/scripts.qrc \
-    flags.qrc
+RESOURCES += res/resources.qrc \
+    res/scripts/scripts.qrc \
+    res/flags.qrc
 TRANSLATIONS += locale/ru_RU.ts \
     locale/zh_CN.ts \
     locale/cs_CZ.ts \
