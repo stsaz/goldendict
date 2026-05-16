@@ -22,6 +22,7 @@
 #include "filetype.hh"
 #include "tiff.hh"
 #include "audiolink.hh"
+#include "zipfile.hh"
 
 #include <QString>
 #include <QSemaphore>

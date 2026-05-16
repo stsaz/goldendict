@@ -2,44 +2,10 @@
  * Part of GoldenDict. Licensed under GPLv3 or later, see the LICENSE file */
 
 #include "loaddictionaries.hh"
+#include "config-dicts.hh"
 #include "initializing.hh"
-#include "bgl.hh"
-#include "stardict.hh"
-#include "lsa.hh"
-#include "dsl.hh"
-#include "mediawiki.hh"
-#include "sounddir.hh"
-#include "hunspell.hh"
-#include "dictdfiles.hh"
-#include "romaji.hh"
-#include "russiantranslit.hh"
-#include "german.hh"
-#include "greektranslit.hh"
-#include "belarusiantranslit.hh"
-#include "website.hh"
-#include "forvo.hh"
-#include "programs.hh"
-#include "voiceengines.hh"
 #include "gddebug.hh"
 #include "fsencoding.hh"
-#include "xdxf.hh"
-#include "sdict.hh"
-#include "aard.hh"
-#include "zipsounds.hh"
-#include "mdx.hh"
-#include "zim.hh"
-#include "dictserver.hh"
-#include "slob.hh"
-#include "gls.hh"
-
-#ifndef NO_EPWING_SUPPORT
-#include "epwing.hh"
-#endif
-
-#ifdef MAKE_CHINESE_CONVERSION_SUPPORT
-#include "chinese.hh"
-#endif
-
 #include <QMessageBox>
 #include <QDir>
 
@@ -80,7 +46,7 @@ void LoadDictionaries::run()
     for( Config::Paths::const_iterator i = paths.begin(); i != paths.end(); ++i )
       handlePath( *i );
 
-    // Make soundDirs
+#ifdef GD_DICT_SOUNDDIR
     {
       vector< sptr< Dictionary::Class > > soundDirDictionaries =
         SoundDir::makeDictionaries( soundDirs, FsEncoding::encode( Config::getIndexDir() ), *this );
@@ -88,8 +54,9 @@ void LoadDictionaries::run()
       dictionaries.insert( dictionaries.end(), soundDirDictionaries.begin(),
                            soundDirDictionaries.end() );
     }
+#endif
 
-    // Make hunspells
+#ifdef GD_DICT_HUNSPELL
     {
       vector< sptr< Dictionary::Class > > hunspellDictionaries =
         HunspellMorpho::makeDictionaries( hunspell );
@@ -97,6 +64,7 @@ void LoadDictionaries::run()
       dictionaries.insert( dictionaries.end(), hunspellDictionaries.begin(),
                            hunspellDictionaries.end() );
     }
+#endif
 
     exceptionText.clear();
   }
@@ -131,112 +99,21 @@ void LoadDictionaries::handlePath( Config::Path const & path )
       allFiles.push_back( FsEncoding::encode( QDir::toNativeSeparators( fullName ) ) );
   }
 
-  {
-    vector< sptr< Dictionary::Class > > bglDictionaries =
-      Bgl::makeDictionaries( allFiles, FsEncoding::encode( Config::getIndexDir() ), *this );
+  vector<sptr<Dictionary::Class>> v;
+  const string indicesDir = FsEncoding::encode( Config::getIndexDir() );
 
-    dictionaries.insert( dictionaries.end(), bglDictionaries.begin(),
-                         bglDictionaries.end() );
+  for (unsigned i = 0;  i != sizeof(makeDictList)/sizeof(*makeDictList);  i++)
+  {
+    if (makeDictList[i].md)
+      v = makeDictList[i].md(allFiles, indicesDir, *this);
+    else
+      v = makeDictList[i].md_mhwex(allFiles, indicesDir, *this, maxHeadwordToExpand);
+    dictionaries.insert(dictionaries.end(), v.begin(), v.end());
   }
 
-  {
-    vector< sptr< Dictionary::Class > > stardictDictionaries =
-      Stardict::makeDictionaries( allFiles, FsEncoding::encode( Config::getIndexDir() ), *this, maxHeadwordToExpand );
-
-    dictionaries.insert( dictionaries.end(), stardictDictionaries.begin(),
-                         stardictDictionaries.end() );
-  }
-
-  {
-    vector< sptr< Dictionary::Class > > lsaDictionaries =
-      Lsa::makeDictionaries( allFiles, FsEncoding::encode( Config::getIndexDir() ), *this );
-
-    dictionaries.insert( dictionaries.end(), lsaDictionaries.begin(),
-                         lsaDictionaries.end() );
-  }
-
-  {
-    vector< sptr< Dictionary::Class > > dslDictionaries =
-      Dsl::makeDictionaries(
-          allFiles, FsEncoding::encode( Config::getIndexDir() ), *this, maxPictureWidth, maxHeadwordSize );
-
-    dictionaries.insert( dictionaries.end(), dslDictionaries.begin(),
-                         dslDictionaries.end() );
-  }
-
-  {
-    vector< sptr< Dictionary::Class > > dictdDictionaries =
-      DictdFiles::makeDictionaries( allFiles, FsEncoding::encode( Config::getIndexDir() ), *this );
-
-    dictionaries.insert( dictionaries.end(), dictdDictionaries.begin(),
-                         dictdDictionaries.end() );
-  }
-  {
-    vector< sptr< Dictionary::Class > > xdxfDictionaries =
-      Xdxf::makeDictionaries( allFiles, FsEncoding::encode( Config::getIndexDir() ), *this );
-
-    dictionaries.insert( dictionaries.end(), xdxfDictionaries.begin(),
-                         xdxfDictionaries.end() );
-  }
-  {
-    vector< sptr< Dictionary::Class > > sdictDictionaries =
-      Sdict::makeDictionaries( allFiles, FsEncoding::encode( Config::getIndexDir() ), *this );
-
-    dictionaries.insert( dictionaries.end(), sdictDictionaries.begin(),
-                         sdictDictionaries.end() );
-  }
-  {
-    vector< sptr< Dictionary::Class > > aardDictionaries =
-      Aard::makeDictionaries( allFiles, FsEncoding::encode( Config::getIndexDir() ), *this, maxHeadwordToExpand );
-
-    dictionaries.insert( dictionaries.end(), aardDictionaries.begin(),
-                         aardDictionaries.end() );
-  }
-  {
-    vector< sptr< Dictionary::Class > > zipSoundsDictionaries =
-      ZipSounds::makeDictionaries( allFiles, FsEncoding::encode( Config::getIndexDir() ), *this );
-
-    dictionaries.insert( dictionaries.end(), zipSoundsDictionaries.begin(),
-                         zipSoundsDictionaries.end() );
-  }
-  {
-    vector< sptr< Dictionary::Class > > mdxDictionaries =
-      Mdx::makeDictionaries( allFiles, FsEncoding::encode( Config::getIndexDir() ), *this );
-
-    dictionaries.insert( dictionaries.end(), mdxDictionaries.begin(),
-                         mdxDictionaries.end() );
-  }
-  {
-    vector< sptr< Dictionary::Class > > glsDictionaries =
-      Gls::makeDictionaries( allFiles, FsEncoding::encode( Config::getIndexDir() ), *this );
-
-    dictionaries.insert( dictionaries.end(), glsDictionaries.begin(),
-                         glsDictionaries.end() );
-  }
-#ifdef MAKE_ZIM_SUPPORT
-  {
-    vector< sptr< Dictionary::Class > > zimDictionaries =
-      Zim::makeDictionaries( allFiles, FsEncoding::encode( Config::getIndexDir() ), *this, maxHeadwordToExpand );
-
-    dictionaries.insert( dictionaries.end(), zimDictionaries.begin(),
-                         zimDictionaries.end() );
-  }
-  {
-    vector< sptr< Dictionary::Class > > slobDictionaries =
-      Slob::makeDictionaries( allFiles, FsEncoding::encode( Config::getIndexDir() ), *this, maxHeadwordToExpand );
-
-    dictionaries.insert( dictionaries.end(), slobDictionaries.begin(),
-                         slobDictionaries.end() );
-  }
-#endif
-#ifndef NO_EPWING_SUPPORT
-  {
-    vector< sptr< Dictionary::Class > > epwingDictionaries =
-      Epwing::makeDictionaries( allFiles, FsEncoding::encode( Config::getIndexDir() ), *this );
-
-    dictionaries.insert( dictionaries.end(), epwingDictionaries.begin(),
-                         epwingDictionaries.end() );
-  }
+#ifdef GD_DICT_DSL
+  v = Dsl::makeDictionaries(allFiles, indicesDir, *this, maxPictureWidth, maxHeadwordSize );
+  dictionaries.insert( dictionaries.end(), v.begin(), v.end() );
 #endif
 }
 
@@ -284,94 +161,11 @@ void loadDictionaries( QWidget * parent, bool showInitially,
 
   dictionaries = loadDicts.getDictionaries();
 
-  ///// We create transliterations synchronously since they are very simple
-
-#ifdef MAKE_CHINESE_CONVERSION_SUPPORT
-  // Make Chinese conversion
+  vector< sptr< Dictionary::Class > > v;
+  for (unsigned i = 0;  i != sizeof(makeDictCfgList)/sizeof(*makeDictCfgList);  i++)
   {
-    vector< sptr< Dictionary::Class > > chineseDictionaries =
-      Chinese::makeDictionaries( cfg.transliteration.chinese );
-
-    dictionaries.insert( dictionaries.end(), chineseDictionaries.begin(),
-                         chineseDictionaries.end() );
-  }
-#endif
-
-  // Make Romaji
-  {
-    vector< sptr< Dictionary::Class > > romajiDictionaries =
-      Romaji::makeDictionaries( cfg.transliteration.romaji );
-
-    dictionaries.insert( dictionaries.end(), romajiDictionaries.begin(),
-                         romajiDictionaries.end() );
-  }
-
-  // Make Russian transliteration
-  if ( cfg.transliteration.enableRussianTransliteration )
-    dictionaries.push_back( RussianTranslit::makeDictionary() );
-
-  // Make German transliteration
-  if ( cfg.transliteration.enableGermanTransliteration )
-    dictionaries.push_back( GermanTranslit::makeDictionary() );
-
-  // Make Greek transliteration
-  if ( cfg.transliteration.enableGreekTransliteration )
-    dictionaries.push_back( GreekTranslit::makeDictionary() );
-
-  // Make Belarusian transliteration
-  if ( cfg.transliteration.enableBelarusianTransliteration )
-  {
-    vector< sptr< Dictionary::Class > > dicts = BelarusianTranslit::makeDictionaries();
-    dictionaries.insert( dictionaries.end(), dicts.begin(), dicts.end() );
-  }
-
-  ///// We create MediaWiki dicts synchronously, since they use netmgr
-
-  {
-    vector< sptr< Dictionary::Class > > dicts =
-      MediaWiki::makeDictionaries( loadDicts, cfg.mediawikis, dictNetMgr );
-
-    dictionaries.insert( dictionaries.end(), dicts.begin(), dicts.end() );
-  }
-
-  ///// WebSites are very simple, no need to create them asynchronously
-  {
-    vector< sptr< Dictionary::Class > > dicts =
-      WebSite::makeDictionaries( cfg.webSites, dictNetMgr );
-
-    dictionaries.insert( dictionaries.end(), dicts.begin(), dicts.end() );
-  }
-
-  //// Forvo dictionaries
-
-  {
-    vector< sptr< Dictionary::Class > > dicts =
-      Forvo::makeDictionaries( loadDicts, cfg.forvo, dictNetMgr );
-
-    dictionaries.insert( dictionaries.end(), dicts.begin(), dicts.end() );
-  }
-
-  //// Programs
-  {
-    vector< sptr< Dictionary::Class > > dicts =
-      Programs::makeDictionaries( cfg.programs );
-
-    dictionaries.insert( dictionaries.end(), dicts.begin(), dicts.end() );
-  }
-
-  //// Text to Speech
-  {
-    vector< sptr< Dictionary::Class > > dicts =
-      VoiceEngines::makeDictionaries( cfg.voiceEngines );
-
-    dictionaries.insert( dictionaries.end(), dicts.begin(), dicts.end() );
-  }
-
-  {
-    vector< sptr< Dictionary::Class > > dicts =
-      DictServer::makeDictionaries( cfg.dictServers );
-
-    dictionaries.insert( dictionaries.end(), dicts.begin(), dicts.end() );
+    v = makeDictCfgList[i](loadDicts, cfg, dictNetMgr);
+    dictionaries.insert(dictionaries.end(), v.begin(), v.end());
   }
 
   GD_DPRINTF( "Load done\n" );

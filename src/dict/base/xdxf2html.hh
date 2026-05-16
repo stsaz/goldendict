@@ -9,6 +9,11 @@
 #include "dictionary.hh"
 #include "indexedzip.hh"
 
+namespace Xdxf
+{
+quint32 getLanguageId( const QString & lang );
+}
+
 /// Xdxf is an xml file format. Since we display html, we'd like to be able
 /// to convert articles with such a markup to an html.
 namespace Xdxf2Html {

@@ -4,6 +4,8 @@
 #ifndef __FORVO_HH_INCLUDED__
 #define __FORVO_HH_INCLUDED__
 
+#ifdef GD_DICT_FORVO
+
 #include "dictionary.hh"
 #include "config.hh"
 #include <QNetworkAccessManager>
@@ -22,6 +24,11 @@ vector< sptr< Dictionary::Class > > makeDictionaries(
                                       Config::Forvo const &,
                                       QNetworkAccessManager & )
     THROW_SPEC( std::exception );
+
+static inline vector<sptr<Dictionary::Class>> makeDictionariesCfg(Dictionary::Initializing &di, const Config::Class &cfg, QNetworkAccessManager & mgr)
+{
+  return makeDictionaries(di, cfg.forvo, mgr);
+}
 
 /// Exposed here for moc
 class ForvoArticleRequest: public Dictionary::DataRequest
@@ -62,4 +69,5 @@ private slots:
 
 }
 
+#endif
 #endif

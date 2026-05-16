@@ -14,6 +14,11 @@ namespace Chinese {
 std::vector< sptr< Dictionary::Class > > makeDictionaries( Config::Chinese const & )
   THROW_SPEC( std::exception );
 
+static inline std::vector<sptr<Dictionary::Class>> makeDictionariesCfg(Dictionary::Initializing &di, const Config::Class &cfg, QNetworkAccessManager & mgr)
+{
+  return makeDictionaries(cfg.transliteration.chinese);
+}
+
 }
 
 #endif

@@ -114,9 +114,6 @@ win32 {
         -loleaut32 \
         -ladvapi32 \
         -lcomdlg32
-    LIBS += -lvorbisfile \
-        -lvorbis \
-        -logg
 
     RC_FILE = goldendict.rc
     INCLUDEPATH += winlibs/include
@@ -152,10 +149,7 @@ unix:!mac {
     }
 
     CONFIG += link_pkgconfig
-    PKGCONFIG += vorbisfile \
-        vorbis \
-        ogg \
-        hunspell
+
     arm {
         LIBS += -liconv
     } else {
@@ -206,6 +200,7 @@ mac {
         -logg \
         -lhunspell-1.6.1 \
         -llzo2
+
     INCLUDEPATH = $${PWD}/maclibs/include
     LIBS += -L$${PWD}/maclibs/lib -framework AppKit -framework Carbon
     OBJECTIVE_SOURCES += lionsupport.mm \
@@ -238,259 +233,140 @@ mac {
 DEFINES += PROGRAM_VERSION=\\\"$$VERSION\\\"
 
 # Input
-HEADERS += folding.hh \
-    inc_case_folding.hh \
-    inc_diacritic_folding.hh \
-    mainwindow.hh \
-    sptr.hh \
-    dictionary.hh \
-    ex.hh \
-    config.hh \
-    sources.hh \
-    utf8.hh \
-    file.hh \
-    bgl_babylon.hh \
-    bgl.hh \
-    initializing.hh \
+HEADERS += \
+    about.hh \
+    articleinspector.hh \
+    article_maker.hh \
     article_netmgr.hh \
     article_urlschemehandler.hh \
-    dictzip.h \
-    btreeidx.hh \
-    stardict.hh \
-    chunkedstorage.hh \
-    xdxf2html.hh \
-    iconv.hh \
-    lsa.hh \
-    htmlescape.hh \
-    dsl.hh \
-    dsl_details.hh \
-    filetype.hh \
-    fsencoding.hh \
-    groups.hh \
-    groups_widgets.hh \
-    instances.hh \
-    article_maker.hh \
-    scanpopup.hh \
     articleview.hh \
-    audioplayerinterface.hh \
-    audioplayerfactory.hh \
-    externalaudioplayer.hh \
-    externalviewer.hh \
-    wordfinder.hh \
-    groupcombobox.hh \
-    keyboardstate.hh \
-    mouseover.hh \
-    preferences.hh \
-    mutex.hh \
-    mediawiki.hh \
-    sounddir.hh \
-    hunspell.hh \
-    dictdfiles.hh \
-    audiolink.hh \
-    wstring.hh \
-    wstring_qt.hh \
-    processwrapper.hh \
-    hotkeywrapper.hh \
-    searchpanewidget.hh \
-    hotkeyedit.hh \
-    langcoder.hh \
-    editdictionaries.hh \
-    loaddictionaries.hh \
-    transliteration.hh \
-    romaji.hh \
-    belarusiantranslit.hh \
-    russiantranslit.hh \
-    german.hh \
-    website.hh \
-    orderandprops.hh \
-    language.hh \
-    dictionarybar.hh \
-    broken_xrecord.hh \
-    history.hh \
-    atomic_rename.hh \
-    webkit_or_webengine.hh \
     articlewebpage.hh \
     articlewebview.hh \
-    zipfile.hh \
-    indexedzip.hh \
-    termination.hh \
-    greektranslit.hh \
-    webmultimediadownload.hh \
-    forvo.hh \
-    country.hh \
-    about.hh \
-    programs.hh \
-    parsecmdline.hh \
-    dictspanewidget.hh \
-    maintabwidget.hh \
-    mainstatusbar.hh \
-    gdappstyle.hh \
-    ufile.hh \
-    xdxf.hh \
-    sdict.hh \
-    decompress.hh \
-    aard.hh \
-    mruqmenu.hh \
-    dictinfo.hh \
-    zipsounds.hh \
-    stylescombobox.hh \
-    square_label.hh \
-    extlineedit.hh \
-    translatebox.hh \
-    historypanewidget.hh \
-    wordlist.hh \
-    mdictparser.hh \
-    mdx.hh \
-    voiceengines.hh \
-    articleinspector.hh \
+    atomic_rename.hh \
+    audioplayerfactory.hh \
+    audioplayerinterface.hh \
+    broken_xrecord.hh \
+    config.hh \
     delegate.hh \
-    zim.hh \
-    categorized_logging.hh \
-    gddebug.hh \
-    qt4x5.hh \
-    gestures.hh \
-    tiff.hh \
     dictheadwords.hh \
-    fulltextsearch.hh \
-    ftshelpers.hh \
-    dictserver.hh \
-    helpwindow.hh \
-    slob.hh \
-    ripemd.hh \
-    gls.hh \
-    splitfile.hh \
+    dictinfo.hh \
+    dictionarybar.hh \
+    dictspanewidget.hh \
+    editdictionaries.hh \
+    externalaudioplayer.hh \
+    externalviewer.hh \
+    extlineedit.hh \
     favoritespanewidget.hh \
-    cpp_features.hh \
-    treeview.hh
+    gdappstyle.hh \
+    gestures.hh \
+    groupcombobox.hh \
+    groups.hh \
+    groups_widgets.hh \
+    helpwindow.hh \
+    history.hh \
+    historypanewidget.hh \
+    hotkeyedit.hh \
+    hotkeywrapper.hh \
+    inc_case_folding.hh \
+    inc_diacritic_folding.hh \
+    initializing.hh \
+    instances.hh \
+    keyboardstate.hh \
+    loaddictionaries.hh \
+    mainstatusbar.hh \
+    maintabwidget.hh \
+    mainwindow.hh \
+    mouseover.hh \
+    mruqmenu.hh \
+    orderandprops.hh \
+    parsecmdline.hh \
+    preferences.hh \
+    processwrapper.hh \
+    scanpopup.hh \
+    searchpanewidget.hh \
+    sources.hh \
+    square_label.hh \
+    stylescombobox.hh \
+    termination.hh \
+    translatebox.hh \
+    treeview.hh \
+    webkit_or_webengine.hh \
+    webmultimediadownload.hh \
+    wordfinder.hh \
+    wordlist.hh
 
-FORMS += \
-    res/groups.ui \
-    res/dictgroupwidget.ui \
-    res/mainwindow.ui \
-    res/sources.ui \
-    res/initializing.ui \
-    res/scanpopup.ui \
-    res/articleview.ui \
-    res/preferences.ui \
-    res/about.ui \
-    res/editdictionaries.ui \
-    res/orderandprops.ui \
-    res/dictinfo.ui \
-    res/dictheadwords.ui \
-    res/authentication.ui \
-    res/fulltextsearch.ui
-
-SOURCES += folding.cc \
-    main.cc \
-    dictionary.cc \
-    config.cc \
-    sources.cc \
-    mainwindow.cc \
-    utf8.cc \
-    file.cc \
-    bgl_babylon.cc \
-    bgl.cc \
-    initializing.cc \
+SOURCES += \
+    about.cc \
+    articleinspector.cc \
+    article_maker.cc \
     article_netmgr.cc \
     article_urlschemehandler.cc \
-    dictzip.c \
-    btreeidx.cc \
-    stardict.cc \
-    chunkedstorage.cc \
-    xdxf2html.cc \
-    iconv.cc \
-    lsa.cc \
-    htmlescape.cc \
-    dsl.cc \
-    dsl_details.cc \
-    filetype.cc \
-    fsencoding.cc \
-    groups.cc \
-    groups_widgets.cc \
-    instances.cc \
-    article_maker.cc \
-    scanpopup.cc \
     articleview.cc \
-    audioplayerfactory.cc \
-    externalaudioplayer.cc \
-    externalviewer.cc \
-    wordfinder.cc \
-    groupcombobox.cc \
-    keyboardstate.cc \
-    mouseover.cc \
-    preferences.cc \
-    mutex.cc \
-    mediawiki.cc \
-    sounddir.cc \
-    hunspell.cc \
-    dictdfiles.cc \
-    audiolink.cc \
-    wstring.cc \
-    wstring_qt.cc \
-    processwrapper.cc \
-    hotkeywrapper.cc \
-    hotkeyedit.cc \
-    langcoder.cc \
-    editdictionaries.cc \
-    loaddictionaries.cc \
-    transliteration.cc \
-    romaji.cc \
-    belarusiantranslit.cc \
-    russiantranslit.cc \
-    german.cc \
-    website.cc \
-    orderandprops.cc \
-    language.cc \
-    dictionarybar.cc \
-    broken_xrecord.cc \
-    history.cc \
-    atomic_rename.cc \
     articlewebpage.cc \
     articlewebview.cc \
-    zipfile.cc \
-    indexedzip.cc \
-    termination.cc \
-    greektranslit.cc \
-    forvo.cc \
-    country.cc \
-    about.cc \
-    programs.cc \
-    parsecmdline.cc \
-    maintabwidget.cc \
-    mainstatusbar.cc \
-    gdappstyle.cc \
-    ufile.cc \
-    xdxf.cc \
-    sdict.cc \
-    decompress.cc \
-    aard.cc \
-    mruqmenu.cc \
-    dictinfo.cc \
-    zipsounds.cc \
-    stylescombobox.cc \
-    extlineedit.cc \
-    translatebox.cc \
-    historypanewidget.cc \
-    wordlist.cc \
-    mdictparser.cc \
-    mdx.cc \
-    voiceengines.cc \
-    articleinspector.cc \
+    atomic_rename.cc \
+    audioplayerfactory.cc \
+    broken_xrecord.cc \
+    config.cc \
     delegate.cc \
-    zim.cc \
-    gddebug.cc \
-    gestures.cc \
-    tiff.cc \
     dictheadwords.cc \
-    fulltextsearch.cc \
-    ftshelpers.cc \
-    dictserver.cc \
-    slob.cc \
-    ripemd.cc \
-    gls.cc \
-    splitfile.cc \
+    dictinfo.cc \
+    dictionarybar.cc \
+    editdictionaries.cc \
+    externalaudioplayer.cc \
+    externalviewer.cc \
+    extlineedit.cc \
     favoritespanewidget.cc \
-    treeview.cc
+    gdappstyle.cc \
+    gestures.cc \
+    groupcombobox.cc \
+    groups.cc \
+    groups_widgets.cc \
+    history.cc \
+    historypanewidget.cc \
+    hotkeyedit.cc \
+    hotkeywrapper.cc \
+    initializing.cc \
+    instances.cc \
+    keyboardstate.cc \
+    loaddictionaries.cc \
+    main.cc \
+    mainstatusbar.cc \
+    maintabwidget.cc \
+    mainwindow.cc \
+    mouseover.cc \
+    mruqmenu.cc \
+    orderandprops.cc \
+    parsecmdline.cc \
+    preferences.cc \
+    processwrapper.cc \
+    scanpopup.cc \
+    sources.cc \
+    stylescombobox.cc \
+    termination.cc \
+    translatebox.cc \
+    treeview.cc \
+    wordfinder.cc \
+    wordlist.cc
+
+FORMS += \
+    res/about.ui \
+    res/articleview.ui \
+    res/authentication.ui \
+    res/dictgroupwidget.ui \
+    res/dictheadwords.ui \
+    res/dictinfo.ui \
+    res/editdictionaries.ui \
+    res/fulltextsearch.ui \
+    res/groups.ui \
+    res/initializing.ui \
+    res/mainwindow.ui \
+    res/orderandprops.ui \
+    res/preferences.ui \
+    res/scanpopup.ui \
+    res/sources.ui
+
+include(dict/qmake.pri)
 
 win32 {
     FORMS   += res/texttospeechsource.ui
@@ -525,58 +401,6 @@ unix:!mac {
     HEADERS += scanflag.hh
     FORMS   += res/scanflag.ui
     SOURCES += scanflag.cc
-}
-
-greaterThan(QT_MAJOR_VERSION, 4) {
-    HEADERS += wildcard.hh
-    SOURCES += wildcard.cc
-}
-
-CONFIG( zim_support ) {
-  DEFINES += MAKE_ZIM_SUPPORT
-  LIBS += -llzma -lzstd
-}
-
-!CONFIG( no_extra_tiff_handler ) {
-  DEFINES += MAKE_EXTRA_TIFF_HANDLER
-  LIBS += -ltiff
-}
-
-CONFIG( no_epwing_support ) {
-  DEFINES += NO_EPWING_SUPPORT
-}
-
-!CONFIG( no_epwing_support ) {
-  HEADERS += epwing.hh \
-             epwing_book.hh \
-             epwing_charmap.hh
-  SOURCES += epwing.cc \
-             epwing_book.cc \
-             epwing_charmap.cc
-  LIBS += -leb
-}
-
-CONFIG( chinese_conversion_support ) {
-  DEFINES += MAKE_CHINESE_CONVERSION_SUPPORT
-  FORMS   += res/chineseconversion.ui
-  HEADERS += chinese.hh \
-             chineseconversion.hh
-  SOURCES += chinese.cc \
-             chineseconversion.cc
-  win32-msvc* {
-    Debug:   LIBS += -lopenccd
-    Release: LIBS += -lopencc
-  } else {
-    mac {
-      LIBS += -lopencc.2
-    } else {
-      LIBS += -lopencc
-    }
-  }
-}
-
-CONFIG( old_hunspell ) {
-  DEFINES += OLD_HUNSPELL_INTERFACE
 }
 
 RESOURCES += res/resources.qrc \

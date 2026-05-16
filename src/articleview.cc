@@ -1970,6 +1970,7 @@ void ArticleView::openLink( QUrl const & url, QUrl const & ref,
   else
   if ( url.scheme() == "gdprg" )
   {
+#ifdef GD_DICT_PROGRAMS
     // Program. Run it.
     QString id( url.host() );
 
@@ -1998,6 +1999,7 @@ void ArticleView::openLink( QUrl const & url, QUrl const & ref,
         return;
       }
     }
+#endif
 
     // Still here? No such program exists.
     QMessageBox::critical( this, "GoldenDict",

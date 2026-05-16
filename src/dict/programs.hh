@@ -4,7 +4,10 @@
 #ifndef __PROGRAMS_HH_INCLUDED__
 #define __PROGRAMS_HH_INCLUDED__
 
+#ifdef GD_DICT_PROGRAMS
+
 #include <QProcess>
+#include <QNetworkAccessManager>
 #include "dictionary.hh"
 #include "config.hh"
 #include "wstring.hh"
@@ -18,6 +21,11 @@ using gd::wstring;
 
 vector< sptr< Dictionary::Class > > makeDictionaries( Config::Programs const & )
   THROW_SPEC( std::exception );
+
+static inline vector<sptr<Dictionary::Class>> makeDictionariesCfg(Dictionary::Initializing &di, const Config::Class &cfg, QNetworkAccessManager & mgr)
+{
+  return makeDictionaries(cfg.programs);
+}
 
 class RunInstance: public QObject
 {
@@ -81,4 +89,5 @@ private slots:
 
 }
 
+#endif
 #endif

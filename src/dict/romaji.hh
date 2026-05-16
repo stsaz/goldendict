@@ -4,6 +4,7 @@
 #ifndef __ROMAJI_HH_INCLUDED__
 #define __ROMAJI_HH_INCLUDED__
 
+#include <QNetworkAccessManager>
 #include "transliteration.hh"
 #include "config.hh"
 
@@ -14,6 +15,11 @@ using std::vector;
 
 vector< sptr< Dictionary::Class > > makeDictionaries( Config::Romaji const & )
   THROW_SPEC( std::exception );
+
+static inline vector<sptr<Dictionary::Class>> makeDictionariesCfg(Dictionary::Initializing &di, const Config::Class &cfg, QNetworkAccessManager & mgr)
+{
+  return makeDictionaries(cfg.transliteration.romaji);
+}
 
 }
 

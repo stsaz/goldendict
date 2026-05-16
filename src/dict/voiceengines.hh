@@ -4,6 +4,7 @@
 #ifndef __VOICEENGINES_HH_INCLUDED__
 #define __VOICEENGINES_HH_INCLUDED__
 
+#include <QNetworkAccessManager>
 #include "dictionary.hh"
 #include "config.hh"
 #include "wstring.hh"
@@ -19,6 +20,11 @@ using gd::wstring;
 
 vector< sptr< Dictionary::Class > > makeDictionaries(Config::VoiceEngines const & voiceEngines)
   THROW_SPEC( std::exception );
+
+static inline vector<sptr<Dictionary::Class>> makeDictionariesCfg(Dictionary::Initializing &di, const Config::Class &cfg, QNetworkAccessManager & mgr)
+{
+  return makeDictionaries(cfg.voiceEngines);
+}
 
 }
 

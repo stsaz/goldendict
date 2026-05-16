@@ -1342,7 +1342,9 @@ HunspellDictsModel::HunspellDictsModel( QWidget * parent,
 
 void HunspellDictsModel::changePath( QString const & newPath )
 {
+#ifdef GD_DICT_HUNSPELL
   dataFiles = HunspellMorpho::findDataFiles( newPath );
+#endif
   beginResetModel();
   endResetModel();
 }

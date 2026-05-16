@@ -27,6 +27,7 @@
 #include "filetype.hh"
 #include "tiff.hh"
 #include "ftshelpers.hh"
+#include "zipfile.hh"
 
 #ifdef _MSC_VER
 #include <stub_msvc.h>
@@ -61,22 +62,6 @@ using std::list;
 using BtreeIndexing::WordArticleLink;
 using BtreeIndexing::IndexedWords;
 using BtreeIndexing::IndexInfo;
-
-quint32 getLanguageId( const QString & lang )
-{
-  QString lstr = lang.left( 3 );
-
-  if( lstr.endsWith( QChar( '-' ) ) )
-    lstr.chop( 1 );
-
-  switch( lstr.size() )
-  {
-    case 2: return LangCoder::code2toInt( lstr.toLatin1().data() );
-    case 3: return LangCoder::findIdForLanguageCode3( lstr.toLatin1().data() );
-  }
-
-  return 0;
-}
 
 namespace {
 

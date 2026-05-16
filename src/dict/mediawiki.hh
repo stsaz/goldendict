@@ -20,6 +20,11 @@ vector< sptr< Dictionary::Class > > makeDictionaries(
                                       QNetworkAccessManager & )
     THROW_SPEC( std::exception );
 
+static inline vector<sptr<Dictionary::Class>> makeDictionariesCfg(Dictionary::Initializing &di, const Config::Class &cfg, QNetworkAccessManager & mgr)
+{
+  return makeDictionaries(di, cfg.mediawikis, mgr);
+}
+
 /// Exposed here for moc
 class MediaWikiWordSearchRequestSlots: public Dictionary::WordSearchRequest
 {

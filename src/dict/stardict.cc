@@ -19,6 +19,7 @@
 #include "ftshelpers.hh"
 #include "wstring_qt.hh"
 #include "audiolink.hh"
+#include "zipfile.hh"
 
 #include <zlib.h>
 #include <map>

@@ -7,6 +7,7 @@
 #include <QFile>
 #include <QDateTime>
 #include "splitfile.hh"
+#include "fsencoding.hh"
 
 /// Support for zip files in GoldenDict. Note that the implementation is
 /// strictly tailored to GoldenDict needs only.
@@ -73,6 +74,18 @@ bool readNextEntry( SplitZipFile &, CentralDirEntry & );
 /// Returns true on success, false otherwise.
 bool readLocalHeader( SplitZipFile &, LocalFileHeader & );
 
+}
+
+namespace File {
+static inline bool tryPossibleZipName( std::string const & name, std::string & copyTo )
+{
+  if ( ZipFile::SplitZipFile( FsEncoding::decode( name.c_str() ) ).exists() )
+  {
+    copyTo = name;
+    return true;
+  }
+  return false;
+}
 }
 
 #endif

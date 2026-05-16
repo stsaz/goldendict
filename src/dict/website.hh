@@ -19,6 +19,11 @@ vector< sptr< Dictionary::Class > > makeDictionaries( Config::WebSites const &,
                                                       QNetworkAccessManager & )
     THROW_SPEC( std::exception );
 
+static inline vector<sptr<Dictionary::Class>> makeDictionariesCfg(Dictionary::Initializing &di, const Config::Class &cfg, QNetworkAccessManager & mgr)
+{
+  return makeDictionaries(cfg.webSites, mgr);
+}
+
 /// Exposed here for moc
 class WebSiteDataRequestSlots: public Dictionary::DataRequest
 {
