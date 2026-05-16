@@ -2,17 +2,7 @@ TEMPLATE = app
 TARGET = goldendict
 VERSION = 1.5.1+git
 
-# Generate version file. We do this here and in a build rule described later.
-# The build rule is required since qmake isn't run each time the project is
-# rebuilt; and doing it here is required too since any other way the RCC
-# compiler would complain if version.txt wouldn't exist (fresh checkouts).
-
-system(git describe --tags --always --dirty > version.txt): hasGit=1
-
-isEmpty( hasGit ) {
-  message(Failed to precisely describe the version via Git -- using the default version string)
-  system(echo $$VERSION > version.txt)
-}
+system(echo $$VERSION > version.txt)
 
 !CONFIG( verbose_build_output ) {
   !win32|*-msvc* {
@@ -670,25 +660,6 @@ TRANSLATIONS += locale/ru_RU.ts \
     locale/jb_JB.ts \
     locale/hi_IN.ts \
     locale/ie_001.ts
-
-# Build version file
-!isEmpty( hasGit ) {
-  QMAKE_EXTRA_TARGETS += revtarget
-  PRE_TARGETDEPS      += $$PWD/version.txt
-  revtarget.target     = $$PWD/version.txt
-
-  !win32 {
-    revtarget.commands   = cd $$PWD; git describe --tags --always --dirty > $$revtarget.target
-  } else {
-    revtarget.commands   = git --git-dir=\"$$PWD/.git\" describe --tags --always --dirty > $$revtarget.target
-  }
-
-  ALL_SOURCES = $$SOURCES $$HEADERS $$FORMS
-  for(src, ALL_SOURCES) {
-    QUALIFIED_SOURCES += $${PWD}/$${src}
-  }
-  revtarget.depends = $$QUALIFIED_SOURCES
-}
 
 # This makes qmake generate translations
 
