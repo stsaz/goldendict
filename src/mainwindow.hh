@@ -191,15 +191,16 @@ private:
                                // release, if enabled
   QNetworkReply *latestReleaseReply;
 
-  sptr< QPrinter > printer; // The printer we use for all printing operations
-
   bool wordListSelChanged;
 
   bool wasMaximized; // Window state before minimization
 
   bool blockUpdateWindowTitle;
 
+#ifdef GD_PRINTER
+  sptr< QPrinter > printer; // The printer we use for all printing operations
   QPrinter & getPrinter(); // Creates a printer if it's not there and returns it
+#endif
 
   DictHeadwords * headwordsDlg;
 
@@ -479,10 +480,12 @@ private slots:
 
   void on_actionCloseToTray_triggered();
 
+#ifdef GD_PRINTER
   void on_pageSetup_triggered();
   void on_printPreview_triggered();
   void on_print_triggered();
   void printPreviewPaintRequested( QPrinter * );
+#endif
 
   void on_saveArticle_triggered();
 

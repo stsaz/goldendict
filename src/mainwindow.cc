@@ -28,10 +28,12 @@
 #include <QDesktopServices>
 #include <QProcess>
 #include <QFileDialog>
+#ifdef GD_PRINTER
 #include <QPrinter>
 #include <QPageSetupDialog>
 #include <QPrintPreviewDialog>
 #include <QPrintDialog>
+#endif
 #include <QProgressDialog>
 #include <QRunnable>
 #include <QThreadPool>
@@ -1258,6 +1260,7 @@ void MainWindow::commitData()
   }
 }
 
+#ifdef GD_PRINTER
 QPrinter & MainWindow::getPrinter()
 {
   if ( printer.get() )
@@ -1267,6 +1270,7 @@ QPrinter & MainWindow::getPrinter()
 
   return *printer;
 }
+#endif
 
 void MainWindow::applyQtStyleSheet( QString const & displayStyle, QString const & addonStyle )
 {
@@ -3740,6 +3744,7 @@ void MainWindow::on_actionCloseToTray_triggered()
   toggleMainWindow( !cfg.preferences.enableTrayIcon );
 }
 
+#ifdef GD_PRINTER
 void MainWindow::on_pageSetup_triggered()
 {
   if ( getPrinter().isValid() )
@@ -3786,6 +3791,7 @@ void MainWindow::printPreviewPaintRequested( QPrinter * printer )
 
   view->print( printer );
 }
+#endif
 
 /// This dialog displays the progress of saving an article. It supports increasing expected
 /// number of operations at any time and ensures that the progress bar never moves back.
