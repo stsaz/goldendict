@@ -716,5 +716,15 @@ TS_OUT = $$TRANSLATIONS
 TS_OUT ~= s/.ts/.qm/g
 PRE_TARGETDEPS += $$TS_OUT
 
+contains(CONFIG, debug_info) {
+    QMAKE_CFLAGS += -g
+    QMAKE_CXXFLAGS += -g
+}
+
+contains(CONFIG, use_lto) {
+    QMAKE_CFLAGS += -flto
+    QMAKE_CXXFLAGS += -flto
+}
+
 include( qtsingleapplication/src/qtsingleapplication.pri )
 
