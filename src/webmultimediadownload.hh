@@ -6,6 +6,8 @@
 
 namespace Dictionary {
 
+#ifdef GD_NETWORK
+
 /// Downloads data from the web, wrapped as a dictionary's DataRequest. This
 /// is useful for multimedia files, like sounds and pronunciations.
 class WebMultimediaDownload: public DataRequest
@@ -29,6 +31,17 @@ private slots:
 
   void replyFinished( QNetworkReply * );
 };
+
+#else
+
+class WebMultimediaDownload: public DataRequest
+{
+public:
+  WebMultimediaDownload( QUrl const &, QNetworkAccessManager & ){}
+  static bool isAudioUrl( QUrl const & ){return 0;}
+  virtual void cancel(){}
+};
+#endif
 
 }
 

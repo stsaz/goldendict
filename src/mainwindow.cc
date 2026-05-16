@@ -3437,6 +3437,10 @@ void MainWindow::prepareNewReleaseChecks()
 
 void MainWindow::checkForNewRelease()
 {
+#ifndef GD_NETWORK
+	return;
+#endif
+
   if( latestReleaseReply )
   {
     disconnect( latestReleaseReply, 0, 0, 0 );
