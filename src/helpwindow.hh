@@ -1,6 +1,8 @@
 #ifndef __HELPWINDOW_HH_INCLUDED__
 #define __HELPWINDOW_HH_INCLUDED__
 
+#ifdef GD_HELP
+
 #include <QDialog>
 #include <QToolBar>
 #include <QtHelp/QHelpEngine>
@@ -75,5 +77,20 @@ signals:
 };
 
 } // namespace Help
+
+#else
+
+namespace Help {
+  class HelpWindow : public QDialog
+  {
+  public:
+    HelpWindow( QWidget * parent, Config::Class & cfg_ ){}
+    ~HelpWindow(){}
+    void const * getHelpEngine() { return NULL; }
+    void showHelpFor( QString const & keyword ){}
+  };
+}
+
+#endif
 
 #endif // __HELPWINDOW_HH_INCLUDED__

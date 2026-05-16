@@ -56,9 +56,7 @@ greaterThan(QT_MAJOR_VERSION, 4) {
       DEFINES += USE_QTWEBKIT
     }
 
-    QT += widgets \
-          printsupport \
-          help
+    QT += widgets
 
     # QMediaPlayer is not available in Qt4.
     !CONFIG( no_qtmultimedia_player ) {
@@ -171,7 +169,7 @@ win32 {
 unix:!mac {
   DEFINES += HAVE_X11
   # This is to keep symbols for backtraces
-  QMAKE_CXXFLAGS += -rdynamic
+  QMAKE_CXXFLAGS += -rdynamic -Wno-unused-parameter
   QMAKE_LFLAGS += -rdynamic
 
     greaterThan(QT_MAJOR_VERSION, 4) {
@@ -534,7 +532,6 @@ SOURCES += folding.cc \
     fulltextsearch.cc \
     ftshelpers.cc \
     dictserver.cc \
-    helpwindow.cc \
     slob.cc \
     ripemd.cc \
     gls.cc \

@@ -1,6 +1,7 @@
 #ifndef __PREFERENCES_HH_INCLUDED__
 #define __PREFERENCES_HH_INCLUDED__
 
+#include <QAction>
 #include <QDialog>
 #include "config.hh"
 #include "helpwindow.hh"
