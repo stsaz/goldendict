@@ -58,8 +58,10 @@
 #include <QByteArray>
 #include <QBuffer>
 
+#ifdef GD_SVG
 // For SVG handling
 #include <QtSvg/QSvgRenderer>
+#endif
 
 #include "qt4x5.hh"
 
@@ -959,6 +961,7 @@ string DslDictionary::nodeToHtml( ArticleDom::Node const & node )
 
       if( !imgdata.empty() )
       {
+#ifdef GD_SVG
         if( Filetype::isNameOfSvg( filename ) )
         {
           // We don't need to render svg file now
@@ -973,6 +976,7 @@ string DslDictionary::nodeToHtml( ArticleDom::Node const & node )
           }
         }
         else
+#endif
         {
           QImage img = QImage::fromData( (unsigned char *) &imgdata.front(),
                                          imgdata.size() );

@@ -32,8 +32,9 @@ INCLUDEPATH += .
 QT += core \
       gui \
       xml \
-      network \
-      svg
+      network
+
+contains(DEFINES, GD_SVG): QT += svg
 
 greaterThan(QT_MAJOR_VERSION, 4) {
     # TODO: make Qt WebEngine the default for supported Qt versions once the Qt WebEngine
